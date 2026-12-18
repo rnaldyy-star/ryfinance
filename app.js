@@ -143,7 +143,7 @@ function saldoAkun(id, sampai) {
 // kelas akuntansi untuk laporan
 function kelas(t) {
   if (t.tipe === 'pendapatan') return t.pajak === 'P' ? 'pendapatan' : 'pendapatan_lain';
-  if (t.tipe === 'beban') return t.pajak === 'H' || t.pajak === 'N' ? 'alokasi' : 'beban';
+  if (t.tipe === 'beban') return t.pajak === 'H' ? 'alokasi' : 'beban';
   return t.tipe;
 }
 const isBeban = (t) => kelas(t) === 'beban';
