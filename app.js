@@ -842,4 +842,5 @@ async function mulai() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) snapHarian(); });
   setInterval(snapHarian, 600000);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 };
