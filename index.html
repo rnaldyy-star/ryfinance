@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#eef1f7">
+<meta name="theme-color" content="#f2f4f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11,18 +11,23 @@
 <link rel="apple-touch-icon" href="ikon-192.png">
 <link rel="icon" href="ikon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="gaya.css">
+<link rel="stylesheet" href="token.css">
+<link rel="stylesheet" href="legacy.css">
+<link rel="stylesheet" href="desain.css">
+<link rel="stylesheet" href="v2.css">
 <title>RY FINANCE</title>
 </head>
 <body>
-<div id="latar" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
 <main id="layar"></main>
-<nav id="tab" class="kaca"></nav>
+<div id="tab"></div>
 <div id="lembar" hidden><div class="lembar-isi kaca-kuat" id="lembarIsi"></div></div>
 <div id="kunci" hidden></div>
 <div id="toast" hidden></div>
 <input type="file" id="fileImpor" accept=".json,application/json" hidden>
+<input type="file" id="fileNota" accept="image/*" hidden>
+<input type="file" id="fileKamera" accept="image/*" capture="environment" hidden>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="v2.js"></script>
 </body>
 </html>

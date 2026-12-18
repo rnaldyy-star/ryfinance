@@ -1,0 +1,209 @@
+/* 01-token.css */
+/* Token desain RY FINANCE — nilai acuan bagian 8 dipertahankan apa adanya.
+   Batas input uang: Rp 999.999.999.999.999 (15 digit, rupiah bulat, tanpa BigInt). */
+
+:root {
+  color-scheme: light dark;
+
+  /* === Acuan disetujui (bagian 8, jangan diubah) === */
+  --warna-latar: #f2f4f7; --warna-permukaan: #ffffff; --warna-permukaan-2: #e9edf2;
+  --warna-hero-latar: #0e3830; --warna-hero-teks: #f4faf8; --warna-hero-redup: #a9ccc4; --warna-hero-pill: rgba(255,255,255,0.13);
+  --warna-teks: #11161d; --warna-teks-sekunder: #434f60; --warna-teks-redup: #596575;
+  --warna-garis: #dce1e8; --warna-garis-kuat: #bcc5d1;
+  --warna-aksen: #0f5c4c; --warna-aksen-latar: #e0f1ed; --warna-teks-di-aksen: #ffffff;
+  --warna-masuk: #0e6b3a; --warna-masuk-latar: #e3f4ea;
+  --warna-keluar: #b3261e; --warna-keluar-latar: #fce8e6;
+  --warna-peringatan: #8a4b00; --warna-peringatan-latar: #fff0d6; --warna-peringatan-garis: #f0c273;
+  --prio-wajib-teks: #8f1f1f; --prio-wajib-latar: #fde8e8;
+  --prio-penting-teks: #8a4b00; --prio-penting-latar: #fff0d6;
+  --prio-berguna-teks: #0a4fb0; --prio-berguna-latar: #e4edff;
+  --prio-keinginan-teks: #8a1f5c; --prio-keinginan-latar: #fbe5f1;
+  --prio-tunda-teks: #434f60; --prio-tunda-latar: #eceff3;
+  --kaca-latar: rgba(255,255,255,0.78); --kaca-tepi: rgba(255,255,255,0.92); --kaca-garis: rgba(17,22,29,0.10);
+  --kaca-blur: blur(24px) saturate(180%);
+  --kaca-bayangan: 0 10px 30px rgba(17,22,29,0.11), inset 0 1px 0 var(--kaca-tepi);
+  --overlay-latar: rgba(11,14,18,0.45);
+  --font-utama: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
+  --rad-sm: 8px; --rad-md: 12px; --rad-lg: 16px; --rad-xl: 22px; --rad-sheet: 28px; --rad-kapsul: 999px;
+  --dur-normal: 220ms; --kurva-halus: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* === Tambahan: 16 kelompok transaksi (terang, kontras WCAG AA+) === */
+  --kel-pendapatan-teks: #14662f; --kel-pendapatan-latar: #e3f4e8;
+  --kel-belanja-bulanan-teks: #6b4a00; --kel-belanja-bulanan-latar: #fdf1d6;
+  --kel-makan-luar-teks: #9c3d12; --kel-makan-luar-latar: #fdebe1;
+  --kel-transportasi-teks: #0a4fb0; --kel-transportasi-latar: #e4edff;
+  --kel-rumah-tagihan-teks: #7a5a00; --kel-rumah-tagihan-latar: #fbf0cf;
+  --kel-kesehatan-teks: #9c2a22; --kel-kesehatan-latar: #fde6e3;
+  --kel-pendidikan-anak-teks: #3a3aa8; --kel-pendidikan-anak-latar: #e8e8fd;
+  --kel-belanja-pribadi-teks: #8a1f5c; --kel-belanja-pribadi-latar: #fbe5f1;
+  --kel-hiburan-teks: #6b3fd1; --kel-hiburan-latar: #efe7ff;
+  --kel-sosial-ibadah-teks: #a0335f; --kel-sosial-ibadah-latar: #fce4ee;
+  --kel-usaha-lp-teks: #8a4d00; --kel-usaha-lp-latar: #ffeedb;
+  --kel-keuangan-bank-teks: #0e5d6b; --kel-keuangan-bank-latar: #ddf3f6;
+  --kel-investasi-aset-teks: #5c4a00; --kel-investasi-aset-latar: #f6efd2;
+  --kel-liabilitas-piutang-teks: #7a2018; --kel-liabilitas-piutang-latar: #fbe3df;
+  --kel-pajak-negara-teks: #0f5a3b; --kel-pajak-negara-latar: #ddf3e8;
+  --kel-penyesuaian-teks: #3b404c; --kel-penyesuaian-latar: #eceef3;
+
+  /* === Tambahan: semantik subsidi, mutasi, info, pajak, entitas === */
+  --warna-subsidi-teks: #4f3a8f; --warna-subsidi-latar: #eee9ff; --warna-subsidi-garis: #c8bbf5;
+  --warna-info-teks: #0a4fb0; --warna-info-latar: #e4edff; --warna-info-garis: #b4cdf8;
+  --warna-keluar-garis: #f0b4ae;
+  --warna-masuk-garis: #9fd8b6;
+  --warna-mutasi-teks: #0e5d6b; --warna-mutasi-latar: #ddf3f6;
+  --pajak-bukan-teks: #0f5a3b; --pajak-bukan-latar: #ddf3e8;
+  --pajak-objek-teks: #8a4b00; --pajak-objek-latar: #fff0d6;
+  --pajak-belum-teks: #434f60; --pajak-belum-latar: #eceef3;
+  --entitas-pribadi-teks: #0f5c4c; --entitas-pribadi-latar: #e0f1ed;
+  --entitas-usaha-teks: #8a4d00; --entitas-usaha-latar: #ffeedb;
+
+  /* === Tambahan: skala kalender panas (hemat -> boros, angka selalu terbaca) === */
+  --panas-0-latar: #eef1f5; --panas-0-teks: #434f60;
+  --panas-1-latar: #d7f2e3; --panas-1-teks: #0a4d28;
+  --panas-2-latar: #b2e5c9; --panas-2-teks: #083d20;
+  --panas-3-latar: #ffe6a8; --panas-3-teks: #593800;
+  --panas-4-latar: #ffc2a3; --panas-4-teks: #662105;
+  --panas-5-latar: #b3261e; --panas-5-teks: #ffffff;
+
+  /* === Tambahan: grafik === */
+  --grafik-grid: #e3e7ee;
+  --grafik-pendapatan: #0e6b3a;
+  --grafik-beban: #b3261e;
+  --grafik-surplus: #0f5c4c;
+  --grafik-ekuitas: #0a4fb0;
+  --grafik-batas: #8a4b00;
+
+  /* === Tambahan: kaca kuat & aksen (header menempel, tombol + melayang) === */
+  --kaca-latar-kuat: rgba(255,255,255,0.88);
+  --kaca-aksen-latar: rgba(15,92,76,0.92);
+  --bayangan-kartu: 0 1px 2px rgba(17,22,29,0.05);
+  --bayangan-hero: 0 12px 28px rgba(14,56,48,0.22);
+  --bayangan-fab: 0 8px 22px rgba(15,92,76,0.34), inset 0 1px 0 rgba(255,255,255,0.32);
+  --bayangan-toast: 0 12px 32px rgba(17,22,29,0.18);
+
+  /* === Tambahan: skala tipografi (rem agar patuh Dynamic Type sampai +2) === */
+  --fs-xs: 0.6875rem;   /* 11 px */
+  --fs-sm: 0.75rem;     /* 12 px */
+  --fs-md: 0.875rem;    /* 14 px */
+  --fs-base: 1rem;      /* 16 px */
+  --fs-lg: 1.125rem;    /* 18 px */
+  --fs-xl: 1.375rem;    /* 22 px */
+  --fs-2xl: 1.75rem;    /* 28 px */
+  --fs-3xl: 2.125rem;   /* 34 px */
+  /* Turun ukuran bertahap untuk angka uang panjang (maks 15 digit) */
+  --fs-angka-panjang-1: 1.75rem;   /* 10-11 digit */
+  --fs-angka-panjang-2: 1.375rem;  /* 12-13 digit */
+  --fs-angka-panjang-3: 1.0625rem; /* 14-15 digit */
+  --fw-biasa: 400; --fw-sedang: 500; --fw-semi: 600; --fw-tebal: 700; --fw-ekstra: 800;
+  --lh-rapat: 1.15; --lh-judul: 1.25; --lh-normal: 1.45; --lh-longgar: 1.6;
+  --ls-rapat: -0.02em; --ls-normal: 0; --ls-lebar: 0.04em;
+
+  /* === Tambahan: jarak (skala 4 pt) & radius === */
+  --sp-0: 0px; --sp-1: 4px; --sp-6: 24px; --sp-7: 28px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+  --rad-xs: 6px;
+
+  /* === Tambahan: tata letak, target sentuh & area aman iOS === */
+  --lebar-hp: 390px;
+  --lebar-maks: 560px;
+  --sentuh-min: 44px;
+  --tinggi-tabbar: 68px;
+  --aman-atas: env(safe-area-inset-top, 0px);
+  --aman-bawah: env(safe-area-inset-bottom, 0px);
+  --aman-kiri: env(safe-area-inset-left, 0px);
+  --aman-kanan: env(safe-area-inset-right, 0px);
+
+  /* === Tambahan: gerak & lapisan z-index === */
+  --dur-cepat: 150ms;
+  --dur-lambat: 300ms;
+  --kurva-pegas: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --z-konten: 1; --z-header: 20; --z-tabbar: 30; --z-fab: 35;
+  --z-overlay: 40; --z-sheet: 50; --z-dialog: 60; --z-toast: 70;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* === Acuan disetujui (bagian 8, jangan diubah) === */
+    --warna-latar: #0a0d12; --warna-permukaan: #141921; --warna-permukaan-2: #1e2530;
+    --warna-hero-latar: #11302a; --warna-hero-teks: #f1f8f6; --warna-hero-redup: #9fc4bc;
+    --warna-teks: #f1f4f8; --warna-teks-sekunder: #c2cad6; --warna-teks-redup: #94a1b2;
+    --warna-garis: #262f3c; --warna-garis-kuat: #3b4759;
+    --warna-aksen: #4fd1b5; --warna-aksen-latar: #102e28; --warna-teks-di-aksen: #051c17;
+    --warna-masuk: #57d68d; --warna-masuk-latar: #10291c;
+    --warna-keluar: #ff8278; --warna-keluar-latar: #321614;
+    --warna-peringatan: #ffc15e; --warna-peringatan-latar: #2e200c; --warna-peringatan-garis: #6e4b14;
+    --prio-wajib-teks: #ff9c9c; --prio-wajib-latar: #2f1515; --prio-penting-teks: #ffc266; --prio-penting-latar: #2e200d;
+    --prio-berguna-teks: #8ab8ff; --prio-berguna-latar: #132238; --prio-keinginan-teks: #f599cc; --prio-keinginan-latar: #2e1624;
+    --prio-tunda-teks: #b8c2d1; --prio-tunda-latar: #212730;
+    --kaca-latar: rgba(20,25,33,0.78); --kaca-tepi: rgba(255,255,255,0.14); --kaca-garis: rgba(255,255,255,0.11);
+    --kaca-bayangan: 0 12px 34px rgba(0,0,0,0.50), inset 0 1px 0 var(--kaca-tepi); --overlay-latar: rgba(0,0,0,0.65);
+
+    /* === Tambahan mode gelap: 16 kelompok transaksi === */
+    --kel-pendapatan-teks: #6ee093; --kel-pendapatan-latar: #102a19;
+    --kel-belanja-bulanan-teks: #f2c66d; --kel-belanja-bulanan-latar: #2c210b;
+    --kel-makan-luar-teks: #ffa075; --kel-makan-luar-latar: #33190d;
+    --kel-transportasi-teks: #7eb4ff; --kel-transportasi-latar: #102240;
+    --kel-rumah-tagihan-teks: #e8d068; --kel-rumah-tagihan-latar: #2a230a;
+    --kel-kesehatan-teks: #ff8f85; --kel-kesehatan-latar: #341412;
+    --kel-pendidikan-anak-teks: #a6a8ff; --kel-pendidikan-anak-latar: #1a1a3d;
+    --kel-belanja-pribadi-teks: #f592ca; --kel-belanja-pribadi-latar: #311224;
+    --kel-hiburan-teks: #bfa0ff; --kel-hiburan-latar: #241740;
+    --kel-sosial-ibadah-teks: #ff94bd; --kel-sosial-ibadah-latar: #331321;
+    --kel-usaha-lp-teks: #ffb466; --kel-usaha-lp-latar: #301c07;
+    --kel-keuangan-bank-teks: #6bd7e6; --kel-keuangan-bank-latar: #0d292e;
+    --kel-investasi-aset-teks: #d9c87a; --kel-investasi-aset-latar: #26210c;
+    --kel-liabilitas-piutang-teks: #f79288; --kel-liabilitas-piutang-latar: #331310;
+    --kel-pajak-negara-teks: #6bdca8; --kel-pajak-negara-latar: #0d291d;
+    --kel-penyesuaian-teks: #c0c8d6; --kel-penyesuaian-latar: #20252e;
+
+    /* === Tambahan mode gelap: semantik === */
+    --warna-subsidi-teks: #c8b8ff; --warna-subsidi-latar: #21193b; --warna-subsidi-garis: #4b3b80;
+    --warna-info-teks: #8ab8ff; --warna-info-latar: #132238; --warna-info-garis: #2b4c80;
+    --warna-keluar-garis: #6e2a26;
+    --warna-masuk-garis: #1e5737;
+    --warna-mutasi-teks: #6bd7e6; --warna-mutasi-latar: #0d292e;
+    --pajak-bukan-teks: #6bdca8; --pajak-bukan-latar: #0d291d;
+    --pajak-objek-teks: #ffc266; --pajak-objek-latar: #2e200d;
+    --pajak-belum-teks: #b8c2d1; --pajak-belum-latar: #212730;
+    --entitas-pribadi-teks: #4fd1b5; --entitas-pribadi-latar: #102e28;
+    --entitas-usaha-teks: #ffb466; --entitas-usaha-latar: #301c07;
+
+    /* === Tambahan mode gelap: kalender panas === */
+    --panas-0-latar: #1b222c; --panas-0-teks: #94a1b2;
+    --panas-1-latar: #123322; --panas-1-teks: #8ef0b6;
+    --panas-2-latar: #184d31; --panas-2-teks: #c9fae0;
+    --panas-3-latar: #4f3a0e; --panas-3-teks: #ffe094;
+    --panas-4-latar: #592612; --panas-4-teks: #ffc4a8;
+    --panas-5-latar: #8a231c; --panas-5-teks: #ffffff;
+
+    /* === Tambahan mode gelap: grafik & bayangan & kaca === */
+    --grafik-grid: #222a36;
+    --grafik-pendapatan: #57d68d;
+    --grafik-beban: #ff8278;
+    --grafik-surplus: #4fd1b5;
+    --grafik-ekuitas: #7eb4ff;
+    --grafik-batas: #ffc15e;
+    --kaca-latar-kuat: rgba(20,25,33,0.90);
+    --kaca-aksen-latar: rgba(79,209,181,0.92);
+    --bayangan-kartu: 0 1px 2px rgba(0,0,0,0.32);
+    --bayangan-hero: 0 12px 28px rgba(0,0,0,0.48);
+    --bayangan-fab: 0 8px 24px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.28);
+    --bayangan-toast: 0 14px 34px rgba(0,0,0,0.55);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --kaca-latar: var(--warna-permukaan); --kaca-blur: none;
+    --kaca-latar-kuat: var(--warna-permukaan);
+    --kaca-aksen-latar: var(--warna-aksen);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-normal: 0ms;
+    --dur-cepat: 0ms;
+    --dur-lambat: 0ms;
+  }
+}
