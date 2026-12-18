@@ -99,6 +99,10 @@ img { max-width: 100%; display: block; }
   box-shadow: 0 1px 3px rgba(17,22,29,0.10);
 }
 
+/* sakelar entitas banyak: bisa digeser */
+.sakelar-entitas.gulir { display: flex; overflow-x: auto; scrollbar-width: none; }
+.sakelar-entitas.gulir button { flex: 0 0 auto; padding-left: var(--sp-4); padding-right: var(--sp-4); white-space: nowrap; }
+
 /* Bar pengalih kondisi mockup (Terisi / Kosong / Peringatan) & pita data contoh */
 .pita-contoh {
   display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;

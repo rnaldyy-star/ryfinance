@@ -39,8 +39,9 @@ let ikonLepas = (ik, w, bg, kecil) => '<span class="ic' + (kecil ? ' k' : '') + 
 
 /* ---------- penyimpanan ---------- */
 const AKUN_AWAL = [['Dompet', 'tunai'], ['BCA', 'bank'], ['Bank Jago', 'bank'], ['SeaBank', 'bank'], ['ShopeePay', 'ewallet'], ['GoPay', 'ewallet'], ['DANA', 'ewallet'], ['SPayLater', 'kredit']];
+const ENT_AWAL = () => [{ id: 'pribadi', nama: 'Pribadi', jenis: 'pribadi' }, { id: 'usaha_lp', nama: 'Usaha LP', jenis: 'usaha' }];
 function dbBaru() {
-  return { v: 2, mulai: '2026-12-18', gajian: 25, anggaran: 0, batasKeinginan: 0, sembunyi: false, pin: '', ent: 'semua', onb: false,
+  return { v: 2, entitas: ENT_AWAL(), mulai: '2026-12-18', gajian: 25, anggaran: 0, batasKeinginan: 0, sembunyi: false, pin: '', ent: 'semua', onb: false,
     akun: AKUN_AWAL.map(([nama, jenis]) => ({ id: uid(), nama, jenis, saldoAwal: 0, ent: 'pribadi' })).concat([{ id: uid(), nama: 'Kas Toko LP', jenis: 'tunai', saldoAwal: 0, ent: 'usaha_lp' }, { id: uid(), nama: 'BCA Usaha LP', jenis: 'bank', saldoAwal: 0, ent: 'usaha_lp' }]),
     tx: [], aset: [], berulang: [], aturan: [], pakai: {}, catatan: {}, kustom: [], dd: { bulan: 6, kebutuhan: 0, wadah: [] } };
 }
@@ -68,6 +69,10 @@ function migrasi(d) {
   (d.aset || []).forEach((a) => { if (!a.ent) a.ent = 'pribadi'; });
   if (!d.dd) d.dd = { bulan: 6, kebutuhan: 0, wadah: [] };
   if (!d.ent) d.ent = 'semua';
+  if (!Array.isArray(d.entitas) || !d.entitas.length) d.entitas = ENT_AWAL();
+  const adaEnt = (id) => d.entitas.some((e) => e.id === id);
+  [].concat(d.akun, d.aset || [], d.tx || []).forEach((x) => { if (x.ent && !adaEnt(x.ent)) d.entitas.push({ id: x.ent, nama: x.ent, jenis: 'pribadi' }); });
+  if (d.ent !== 'semua' && d.ent !== '*pribadi' && !adaEnt(d.ent)) d.ent = 'semua';
   if (d.v < 2) { d.onb = true; d.v = 2; }
   return d;
 }
@@ -103,14 +108,22 @@ const rp = (n) => (DB.sembunyi ? 'Rp •••' : rpAsli(n));
 const rpT = (n) => (DB.sembunyi ? '•••' : (n < 0 ? '−' : '+') + ' ' + rpAsli(Math.abs(n)).replace('Rp ', 'Rp '));
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2400); }
 
+/* ---------- entitas (bisa ditambah / dikurangi) ---------- */
+const ENTS = () => (DB && DB.entitas) || [];
+const entObj = (id) => ENTS().find((e) => e.id === id);
+const namaEnt = (id) => (id === 'semua' ? 'Semua' : id === '*pribadi' ? 'Pribadi' : (entObj(id) || { nama: id || 'Pribadi' }).nama);
+const jenisEnt = (id) => (entObj(id) || { jenis: 'pribadi' }).jenis;
+const entPribadiDef = () => (ENTS().find((e) => e.jenis === 'pribadi') || ENTS()[0] || { id: 'pribadi' }).id;
+const entAktifDef = () => (DB.ent && DB.ent !== 'semua' && entObj(DB.ent) ? DB.ent : entPribadiDef());
+const entCocokF = (f, id) => f === 'semua' || f === id || (f === '*pribadi' && jenisEnt(id) === 'pribadi');
 /* ---------- akuntansi ---------- */
 const akunById = (id) => DB.akun.find((a) => a.id === id);
 const entAkun = (id) => (akunById(id) || {}).ent || 'pribadi';
 const entTx = (t) => t.tipe === 'mutasi' ? null : (t.ent || entAkun(t.akun));
-const cocokEnt = (t) => { const f = DB.ent || 'semua'; if (f === 'semua') return true; if (t.tipe === 'mutasi') return entAkun(t.akun) === f || entAkun(t.ke) === f; return entTx(t) === f; };
+const cocokEnt = (t) => { const f = DB.ent || 'semua'; if (f === 'semua') return true; if (t.tipe === 'mutasi') return entCocokF(f, entAkun(t.akun)) || entCocokF(f, entAkun(t.ke)); return entCocokF(f, entTx(t)); };
 const TXE = () => DB.tx.filter(cocokEnt);
-const AKN = () => DB.ent && DB.ent !== 'semua' ? DB.akun.filter((a) => a.ent === DB.ent) : DB.akun;
-const ASE = () => DB.ent && DB.ent !== 'semua' ? DB.aset.filter((a) => (a.ent || 'pribadi') === DB.ent) : DB.aset;
+const AKN = () => DB.ent && DB.ent !== 'semua' ? DB.akun.filter((a) => entCocokF(DB.ent, a.ent || 'pribadi')) : DB.akun;
+const ASE = () => DB.ent && DB.ent !== 'semua' ? DB.aset.filter((a) => entCocokF(DB.ent, a.ent || 'pribadi')) : DB.aset;
 const LIKUID = ['tunai', 'bank', 'ewallet'];
 // efek transaksi ke saldo akun
 function efek(tx) {
