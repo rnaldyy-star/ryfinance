@@ -798,3 +798,6 @@ img { max-width: 100%; display: block; }
   }
 }
 .input-uang[readonly]{caret-color:transparent;cursor:default}
+
+.sub-harian{padding:8px 12px;margin:3px 4px 3px 0;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font-size:13px}
+.sub-harian[aria-pressed=true]{background:var(--warna-aksen);color:#04231a;border-color:transparent;font-weight:600}

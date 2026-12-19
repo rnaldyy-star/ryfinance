@@ -41,7 +41,7 @@ let ikonLepas = (ik, w, bg, kecil) => '<span class="ic' + (kecil ? ' k' : '') + 
 const AKUN_AWAL = [['Dompet', 'tunai'], ['BCA', 'bank'], ['Bank Jago', 'bank'], ['SeaBank', 'bank'], ['ShopeePay', 'ewallet'], ['GoPay', 'ewallet'], ['DANA', 'ewallet'], ['SPayLater', 'kredit']];
 const ENT_AWAL = () => [{ id: 'pribadi', nama: 'Pribadi', jenis: 'pribadi' }, { id: 'usaha_lp', nama: 'Usaha LP', jenis: 'usaha' }];
 function dbBaru() {
-  return { v: 2, entitas: ENT_AWAL(), mulai: '2026-12-18', gajian: 25, anggaran: 0, anggE: {}, batasKeinginan: 0, sembunyi: false, pin: '', ent: 'semua', onb: false,
+  return { v: 2, entitas: ENT_AWAL(), mulai: '2026-12-18', gajian: 25, anggaran: 0, anggE: {}, jatahSub: {}, batasKeinginan: 0, sembunyi: false, pin: '', ent: 'semua', onb: false,
     akun: AKUN_AWAL.map(([nama, jenis]) => ({ id: uid(), nama, jenis, saldoAwal: 0, ent: 'pribadi' })).concat([{ id: uid(), nama: 'Kas Toko LP', jenis: 'tunai', saldoAwal: 0, ent: 'usaha_lp' }, { id: uid(), nama: 'BCA Usaha LP', jenis: 'bank', saldoAwal: 0, ent: 'usaha_lp' }]),
     tx: [], aset: [], berulang: [], aturan: [], pakai: {}, catatan: {}, kustom: [], dd: { bulan: 6, kebutuhan: 0, wadah: [] } };
 }
@@ -73,6 +73,7 @@ function migrasi(d) {
   const adaEnt = (id) => d.entitas.some((e) => e.id === id);
   [].concat(d.akun, d.aset || [], d.tx || []).forEach((x) => { if (x.ent && !adaEnt(x.ent)) d.entitas.push({ id: x.ent, nama: x.ent, jenis: 'pribadi' }); });
   if (d.ent !== 'semua' && d.ent !== '*pribadi' && !adaEnt(d.ent)) d.ent = 'semua';
+  if (!d.jatahSub) d.jatahSub = {};
   if (!d.anggE) { d.anggE = {}; if (d.anggaran > 0) d.anggE[(d.entitas.find((e) => e.jenis === 'pribadi') || d.entitas[0]).id] = d.anggaran; }
   if (d.v < 2) { d.onb = true; d.v = 2; }
   return d;
@@ -119,7 +120,20 @@ const entAktifDef = () => (DB.ent && DB.ent !== 'semua' && entObj(DB.ent) ? DB.e
 const entCocokF = (f, id) => f === 'semua' || f === id || (f === '*pribadi' && jenisEnt(id) === 'pribadi');
 // anggaran beban per bulan DIPISAH per entitas (pribadi dan usaha punya jatah sendiri); 'semua' = jumlah semua entitas
 const anggE = (id) => ((DB.anggE || {})[id] || 0);
-const ANG = (f) => { f = f || DB.ent; return f === 'semua' ? ENTS().reduce((t, e) => t + anggE(e.id), 0) : f === '*pribadi' ? ENTS().filter((e) => e.jenis === 'pribadi').reduce((t, e) => t + anggE(e.id), 0) : anggE(f); };
+const entProyek = (id) => !!(entObj(id) || {}).proyek;
+const ANG = (f) => { f = f || DB.ent; const bia = (e) => !e.proyek; return f === 'semua' ? ENTS().filter(bia).reduce((t, e) => t + anggE(e.id), 0) : f === '*pribadi' ? ENTS().filter((e) => e.jenis === 'pribadi' && bia(e)).reduce((t, e) => t + anggE(e.id), 0) : anggE(f); };
+// jatah harian hanya untuk kategori harian (makan, transport, dll). Belanja keperluan, tagihan, dan buku proyek tidak dihitung boros hari itu.
+const JATAH_DEF = new Set(['Belanja bulanan|*', 'Makan & minum di luar|*', 'Transportasi|Bahan bakar', 'Transportasi|Perjalanan', 'Transportasi|Jalan & parkir', 'Hiburan & gaya hidup|Nongkrong & sosial']);
+const harianSub = (k) => { const o = (DB.jatahSub || {})[k]; if (o !== undefined) return !!o; return JATAH_DEF.has(k) || JATAH_DEF.has(k.split('|')[0] + '|*'); };
+const harianKat = (kat) => { const c = KAT[kat]; return c ? harianSub(c.g + '|' + c.sub) : true; };
+const masukJatah = (t) => { const e = entTx(t); if (entProyek(e)) return false; if (jenisEnt(e) === 'usaha') return true; return harianKat(t.kat); };
+function kartuProyek() {
+  const id = DB.ent, tg = anggE(id), pk = TXE().filter(isBeban).reduce((q, t) => q + t.n, 0), pct = tg ? Math.min(100, pk / tg * 100) : 0;
+  return '<a href="#pengaturan" class="kartu kartu-jatah' + (tg && pk > tg ? ' is-lewat' : '') + '"><div class="baris-j"><b>Anggaran proyek</b><span class="lencana lencana-berulang">' + esc(namaEnt(id)) + '</span></div>' +
+    (tg ? '<div class="angka-besar angka">' + rp(Math.max(0, tg - pk)) + ' <span class="teks-redup" style="font-weight:500">sisa dari ' + rp(tg) + '</span></div><div class="progres-trek"><div class="progres-isi" style="width:' + pct + '%;background:' + (pk > tg ? 'var(--warna-keluar)' : 'var(--warna-aksen)') + '"></div></div><div class="catatan-kecil">Terpakai ' + rp(pk) + ' (' + Math.round(pct) + '%)' + (pk > tg ? '. Lewat target ' + rp(pk - tg) : '') + '</div>'
+      : '<div class="angka-besar angka">' + rp(pk) + '</div><div class="catatan-kecil">Total terpakai. Atur target dana di Pengaturan.</div>') +
+    '<div class="catatan-kecil">Tidak dihitung ke jatah harian Pribadi.</div></a>';
+}
 /* ---------- akuntansi ---------- */
 const akunById = (id) => DB.akun.find((a) => a.id === id);
 const entAkun = (id) => (akunById(id) || {}).ent || 'pribadi';
@@ -251,7 +265,7 @@ LAYAR.ikhtisar = () => {
 /* ---------- HARIAN ---------- */
 LAYAR.harian = () => {
   const kini = hariIni(), d = new Date(), y = d.getFullYear(), m = d.getMonth();
-  const tb = txBulan(y, m).filter(isBeban), hariDl = hariDalamBulan(y, m), sisaHari = hariDl - d.getDate() + 1;
+  const tb = txBulan(y, m).filter(isBeban).filter(masukJatah), hariDl = hariDalamBulan(y, m), sisaHari = hariDl - d.getDate() + 1;
   const sebelum = jumlah(tb, (t) => t.tgl < kini), hi = jumlah(tb, (t) => t.tgl === kini);
   const jatah = ANG() > 0 ? Math.max(0, (ANG() - sebelum) / sisaHari) : 0;
   const beban = TXE().filter(isBeban);
@@ -278,9 +292,9 @@ LAYAR.harian = () => {
   }
   const streak = (() => { let n = 0; for (let i = 0; i < 400; i++) { const t = tambahHari(kini, -i); if (DB.tx.some((x) => x.tgl === t)) n++; else if (i > 0) break; } return n; })();
   return '<div class="atas"><div><div class="sub">' + tglPanjang(kini) + ' · rekor ' + streak + ' hari mencatat</div><h1>Harian</h1></div></div>' +
-    '<div class="navy"><div class="baris-j sub"><span>Jatah beban hari ini</span><span>' + (ANG() ? 'sisa ' + rp(Math.max(0, jatah - hi)) : '') + '</span></div>' +
+    (entProyek(DB.ent) ? kartuProyek() : ('<div class="navy"><div class="baris-j sub"><span>Jatah beban hari ini</span><span>' + (ANG() ? 'sisa ' + rp(Math.max(0, jatah - hi)) : '') + '</span></div>' +
     (ANG() ? '<div class="besar">' + rp(hi) + ' <span style="font-size:15px;font-weight:600;color:#aab6d3">dari ' + rp(jatah) + '</span></div><div class="bar" style="margin-top:12px;height:10px;background:rgba(255,255,255,.15)"><i style="width:' + Math.min(100, jatah ? hi / jatah * 100 : 0) + '%;background:' + (hi > jatah ? '#ff8a7a' : '#7fe0a0') + '"></i></div><div class="sub" style="margin-top:8px">Jatah = (anggaran beban − beban bulan ini) ÷ sisa ' + sisaHari + ' hari</div>'
-      : '<div class="besar">' + rp(hi) + '</div><button class="pil" data-a="aturAnggaran" style="margin-top:10px">Pasang anggaran beban bulanan</button>') + '</div>' +
+      : '<div class="besar">' + rp(hi) + '</div><button class="pil" data-a="aturAnggaran" style="margin-top:10px">Pasang anggaran beban bulanan</button>') + '</div>')) +
     '<div class="kartu"><h2>Rata-rata beban per hari</h2><div class="grid3" style="margin-top:10px"><div class="kotak"><span>7 hari</span><b>' + rp(r7) + '</b></div><div class="kotak"><span>30 hari</span><b>' + rp(r30) + '</b></div><div class="kotak"><span>Tahun ini</span><b>' + rp(rTahun) + '</b></div></div>' +
     '<div class="grid2" style="margin-top:8px"><div class="kotak" style="background:rgba(80,190,120,.18)"><span>Hari kerja</span><b>' + rp(av(kerja)) + '</b></div><div class="kotak" style="background:rgba(255,150,110,.18)"><span>Akhir pekan</span><b>' + rp(av(libur)) + '</b></div></div></div>' +
     '<div class="kartu"><h2>Proyeksi dari ritme sekarang</h2><div style="margin-top:6px"><div class="r"><span>Beban akhir ' + BULAN[m] + '</span><b>' + rp(proyBulan) + '</b></div><div class="r"><span>Beban 12 bulan</span><b>' + rp(proyTahun) + '</b></div><div class="r"><span>Surplus 12 bulan</span><b class="' + (tabungTahun >= 0 ? 'plus' : 'minus') + '">' + rp(tabungTahun) + '</b></div></div></div>' +
@@ -475,8 +489,11 @@ function simpanTx() {
 }
 function cekAnggaran(t) {
   const d = new Date(), tb = txBulan(d.getFullYear(), d.getMonth()).filter(isBeban);
-  if (DB.batasKeinginan && t.prio <= 2) { const k = jumlah(tb, (x) => x.prio <= 2); if (k > DB.batasKeinginan) setTimeout(() => toast('Belanja keinginan bulan ini lewat batas: ' + rp(k)), 2500); }
-  else if (anggE(t.ent)) { const bln = String(t.tgl).slice(0, 7); const b = DB.tx.filter((x) => x.ent === t.ent && isBeban(x) && String(x.tgl).slice(0, 7) === bln).reduce((q, x) => q + x.n, 0); if (b > anggE(t.ent)) setTimeout(() => toast('Beban ' + namaEnt(t.ent) + ' bulan ini melewati anggaran'), 2500); }
+  if (DB.batasKeinginan && t.prio <= 2) { const k = jumlah(tb, (x) => x.prio <= 2); if (k > DB.batasKeinginan) setTimeout(() => toast('Belanja keinginan bulan ini lewat batas: ' + rp(k)), 2500); return; }
+  if (!anggE(t.ent)) return;
+  if (entProyek(t.ent)) { const b = DB.tx.filter((x) => x.ent === t.ent && isBeban(x)).reduce((q, x) => q + x.n, 0); if (b > anggE(t.ent)) setTimeout(() => toast('Proyek ' + namaEnt(t.ent) + ' melewati target dana'), 2500); return; }
+  const bln = String(t.tgl).slice(0, 7); const b = DB.tx.filter((x) => entTx(x) === t.ent && isBeban(x) && masukJatah(x) && String(x.tgl).slice(0, 7) === bln).reduce((q, x) => q + x.n, 0);
+  if (masukJatah(t) && b > anggE(t.ent)) setTimeout(() => toast('Beban harian ' + namaEnt(t.ent) + ' bulan ini melewati anggaran'), 2500);
 }
 // Siri / pintasan: #catat?q=25 ribu makan  atau  #catat?n=25000&k=makan&tipe=beban
 function dariSiri(q) {
