@@ -797,3 +797,4 @@ img { max-width: 100%; display: block; }
     background: var(--warna-permukaan);
   }
 }
+.input-uang[readonly]{caret-color:transparent;cursor:default}

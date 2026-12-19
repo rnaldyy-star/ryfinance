@@ -25,10 +25,11 @@ bangunKat();
 
 /* ---------- input uang: titik ribuan, tombol X, batas 15 digit ---------- */
 const UCB = {};
+// PC / laptop tanpa layar sentuh: nominal catat cepat tidak bisa diketik dari keyboard, hanya lewat kalkulator
 const ukuranUang = (d) => (d >= 14 ? 'ukuran-mikro' : d >= 12 ? 'ukuran-kecil' : d >= 10 ? 'ukuran-sedang' : '');
 function uangHTML(key, val, o) {
   o = o || {}; const d = val ? String(Math.round(val)).length : 0;
-  return '<div class="input-uang-bungkus" data-bg="' + key + '"><span class="prefix-rp">Rp</span><input type="text" inputmode="numeric" autocomplete="off" class="input-uang ' + ukuranUang(d) + '" data-uang="' + key + '"' + (o.name ? ' name="' + o.name + '"' : '') + (o.id ? ' id="' + o.id + '"' : '') + ' placeholder="0" value="' + (val ? titik(val) : '') + '" aria-label="' + esc(o.label || 'Nominal rupiah') + '"><button type="button" class="tombol-hapus-semua" data-a="hapusUang" data-k="' + key + '" aria-label="Hapus semua angka">' + IC.x + '</button></div>' +
+  return '<div class="input-uang-bungkus" data-bg="' + key + '"><span class="prefix-rp">Rp</span><input type="text" ' + (key === 'nominal' ? 'readonly inputmode="none"' : 'inputmode="numeric"') + ' autocomplete="off" class="input-uang ' + ukuranUang(d) + '" data-uang="' + key + '"' + (o.name ? ' name="' + o.name + '"' : '') + (o.id ? ' id="' + o.id + '"' : '') + ' placeholder="0" value="' + (val ? titik(val) : '') + '" aria-label="' + esc(o.label || 'Nominal rupiah') + '"><button type="button" class="tombol-hapus-semua" data-a="hapusUang" data-k="' + key + '" aria-label="Hapus semua angka">' + IC.x + '</button></div>' +
     '<div class="info-batas-uang"><span>Maks Rp 999.999.999.999.999 (15 digit)</span><span data-hitung="' + key + '">' + d + '/15 digit</span></div><div class="pesan-galat sembunyi" data-galat="' + key + '" role="alert">' + IC.info + '<span>Angka terlalu besar (maksimal 15 digit)</span></div>';
 }
 function setUang(el, digits, galat, diam) {
@@ -74,7 +75,7 @@ LAYAR.ikhtisar = () => {
   const kosongHariIni = !TXE().some((t) => t.tgl === kini);
   const skor = skorSPT(now.getFullYear()).skor; const hariDl = hariDalamBulan(now.getFullYear(), now.getMonth()), sisaHari = hariDl - now.getDate() + 1;
   const sebelum = jumlah(tb.filter(isBeban), (t) => t.tgl < kini), hi = jumlah(tb.filter(isBeban), (t) => t.tgl === kini);
-  const jatah = DB.anggaran > 0 ? Math.max(0, (DB.anggaran - sebelum) / sisaHari) : 0; const pctJ = jatah ? Math.min(100, hi / jatah * 100) : 0;
+  const jatah = ANG() > 0 ? Math.max(0, (ANG() - sebelum) / sisaHari) : 0; const pctJ = jatah ? Math.min(100, hi / jatah * 100) : 0;
   const pint = [['liabilitas', 'Liabilitas', 'Pinjam uang', 'kel-liabilitas-piutang'], ['piutang', 'Piutang', 'Terima piutang', 'kel-pendapatan'], ['prioritas', 'Prioritas', 'Cek lab', 'kel-kesehatan'], ['aset', 'Aset', 'Emas', 'kel-investasi-aset'], ['pajak', 'Pajak', 'Lapor SPT', 'kel-pajak-negara'], ['laporan', 'Laporan', 'Saham', 'kel-transportasi'], ['dana', 'Dana darurat', 'Deposito', 'kel-keuangan-bank'], ['rekap', 'Rekap', 'Penyesuaian', 'kel-penyesuaian'], ['akun', 'Akun', 'Kartu kredit', 'kel-keuangan-bank'], ['pihaklain', 'Pihak lain', 'Kado', 'kel-hiburan'], ['berulang', 'Berulang', 'Langganan', 'kel-hiburan'], ['pengaturan', 'Atur', 'Penyesuaian', 'kel-penyesuaian']];
   const pintBlok = pint.map(([h, n, ik, kel]) => { const nonaktif = h === 'dana' && DB.ent !== 'semua' && jenisEnt(DB.ent) === 'usaha'; const href = h === 'piutang' ? '#liabilitas' : h === 'pihaklain' ? '#' : '#' + h; return '<a href="' + href + '" class="pintasan-item"' + (h === 'pihaklain' ? ' data-a="pihakLain"' : '') + (h === 'piutang' ? ' data-a="keArahPiutang"' : '') + (nonaktif ? ' aria-disabled="true"' : '') + '>' + kelIkon(ik, kel, true) + n + (nonaktif ? '<span class="lencana lencana-entitas-pribadi">Khusus Pribadi</span>' : '') + '</a>'; }).join('');
   const jenisAkun = { tunai: 'Tunai', bank: 'Bank', ewallet: 'E-wallet', kredit: 'Kredit' };
@@ -85,7 +86,7 @@ LAYAR.ikhtisar = () => {
     '<section class="kartu"><div class="baris-j"><h2 class="judul-bagian">' + BULAN[now.getMonth()] + ' ' + now.getFullYear() + '</h2><span class="teks-redup">Arus kas</span></div><div class="kisi-3 arus" style="margin-top:10px"><div><div class="teks-redup">Pendapatan</div><b class="angka plus">' + rpK(pend) + '</b></div><div><div class="teks-redup">Beban</div><b class="angka minus">' + rpK(beb) + '</b></div><div><div class="teks-redup">Surplus</div><b class="angka">' + rpK(pend - beb) + '</b></div></div>' +
     (sub ? '<div class="kartu-subsidi" style="margin-top:10px"><span>Dibayar pihak lain (terpisah dari pendapatan): <b>' + rp(sub) + '</b>. Cek status pajaknya di Pajak.</span></div>' : '') + '</section>' +
     '<a href="#harian" class="kartu kartu-jatah' + (jatah && hi > jatah ? ' is-lewat' : '') + '"><div class="baris-j"><b>Jatah hari ini</b><span class="lencana lencana-berulang">' + (DB.ent === 'semua' ? 'Gabungan' : namaEnt(DB.ent)) + '</span></div>' +
-    (DB.anggaran ? '<div class="angka-besar angka">' + rp(Math.max(0, jatah - hi)) + ' <span class="teks-redup" style="font-weight:500">sisa dari ' + rp(jatah) + '</span></div><div class="progres-trek"><div class="progres-isi" style="width:' + pctJ + '%;background:' + (hi > jatah ? 'var(--warna-keluar)' : 'var(--warna-aksen)') + '"></div></div><div class="catatan-kecil">Terpakai ' + rp(hi) + ' (' + Math.round(pctJ) + '%).</div>' : '<div class="catatan-kecil">Belum ada anggaran bulanan. Atur di Pengaturan agar jatah harian muncul.</div>') + '</a>' +
+    (ANG() ? '<div class="angka-besar angka">' + rp(Math.max(0, jatah - hi)) + ' <span class="teks-redup" style="font-weight:500">sisa dari ' + rp(jatah) + '</span></div><div class="progres-trek"><div class="progres-isi" style="width:' + pctJ + '%;background:' + (hi > jatah ? 'var(--warna-keluar)' : 'var(--warna-aksen)') + '"></div></div><div class="catatan-kecil">Terpakai ' + rp(hi) + ' (' + Math.round(pctJ) + '%).</div>' : '<div class="catatan-kecil">Belum ada anggaran bulanan. Atur di Pengaturan agar jatah harian muncul.</div>') + '</a>' +
     (jatuh.length ? '<section class="kartu kartu-tanpa-pad">' + jatuh.map((x) => '<a class="baris-akun" href="#pihak/' + x.arah + '/' + encodeURIComponent(x.pihak) + '">' + kelIkon(x.arah === 'utang' ? 'Bayar utang' : 'Terima piutang', 'kel-liabilitas-piutang') + '<span class="isi"><b>' + (x.arah === 'utang' ? 'Bayar ke ' : 'Tagih ') + esc(x.pihak) + '</b><span class="teks-redup">Jatuh tempo ' + tglPendek(x.janji) + (x.janji < kini ? ' • lewat' : '') + '</span></span><span class="angka-v">' + rp(x.sisa) + '</span></a>').join('') + '</section>' : '') +
     '<nav class="kisi-pintasan" aria-label="Pintasan">' + pintBlok + '</nav>' +
     '<div class="baris-j"><h2 class="judul-bagian">Akun</h2><a href="#akun" style="color:var(--warna-aksen);font-weight:600;font-size:var(--fs-md)">Semua</a></div>' +
@@ -365,7 +366,7 @@ formAset = function (a) {
     a.id ? '<button class="tombol tombol-bahaya tombol-penuh" data-a="hapusAset" data-id="' + a.id + '">Hapus</button>' : '');
 };
 A.aturBatas = () => formLembar('Batas belanja keinginan', [{ l: 'Per bulan', n: 'v', v: DB.batasKeinginan || '', num: 1 }], (f) => { DB.batasKeinginan = Math.min(angka(f.v), MAXU); });
-A.aturAnggaran = () => formLembar('Anggaran beban bulanan', [{ l: 'Per bulan', n: 'v', v: DB.anggaran || '', num: 1 }], (f) => { DB.anggaran = Math.min(angka(f.v), MAXU); });
+A.aturAnggaran = () => { const L = DB.ent === 'semua' ? ENTS() : DB.ent === '*pribadi' ? ENTS().filter((e) => e.jenis === 'pribadi') : [entObj(DB.ent)].filter(Boolean); formLembar('Anggaran beban bulanan', L.map((e) => ({ l: 'Per bulan \u00b7 ' + esc(e.nama), n: 'e_' + e.id, v: anggE(e.id) || '', num: 1 })), (f) => { DB.anggE = DB.anggE || {}; L.forEach((e) => { DB.anggE[e.id] = Math.min(angka(f['e_' + e.id]), MAXU); }); }); };
 A.simpanForm = async () => { if (A.simpanForm.busy) return; A.simpanForm.busy = true; try { const f = {}; $('#lembarIsi').querySelectorAll('[name]').forEach((i) => (f[i.name] = i.value)); const g = await formLembar.cb(f); if (typeof g === 'string') return toast(g); simpan(); tutupLembar(); ulang(); } finally { A.simpanForm.busy = false; } };
 
 /* ---------- "sanggup beli?" dengan input uang ---------- */
@@ -486,9 +487,9 @@ A.hapusEnt = (el) => {
 };
 const pengAsli = LAYAR.pengaturan;
 LAYAR.pengaturan = () => {
-  UCB.setAnggaran = (n) => { DB.anggaran = n; simpan(); }; UCB.setBatas = (n) => { DB.batasKeinginan = n; simpan(); };
+  DB.anggE = DB.anggE || {}; ENTS().forEach((e) => { UCB['setAng_' + e.id] = (n) => { DB.anggE[e.id] = n; simpan(); }; }); UCB.setBatas = (n) => { DB.batasKeinginan = n; simpan(); };
   let h = pengAsli();
-  h = h.replace(/<label class="lbl" style="margin-top:10px">Anggaran beban per bulan<input[^>]*><\/label>/, '<div class="bidang" style="margin-top:12px"><span class="label-bidang">Anggaran beban per bulan</span>' + uangHTML('setAnggaran', DB.anggaran || 0, { label: 'Anggaran beban per bulan' }) + '</div>');
+  h = h.replace(/<label class="lbl" style="margin-top:10px">Anggaran beban per bulan<input[^>]*><\/label>/, ENTS().map((e) => '<div class="bidang" style="margin-top:12px"><span class="label-bidang">Anggaran beban per bulan \u00b7 ' + esc(e.nama) + '</span>' + uangHTML('setAng_' + e.id, anggE(e.id), { label: 'Anggaran beban per bulan ' + e.nama }) + '</div>').join(''));
   h = h.replace(/<label class="lbl" style="margin-top:10px">Batas belanja keinginan per bulan<input[^>]*><\/label>/, '<div class="bidang" style="margin-top:12px"><span class="label-bidang">Batas belanja keinginan per bulan</span>' + uangHTML('setBatas', DB.batasKeinginan || 0, { label: 'Batas belanja keinginan' }) + '</div>');
   return h.replace('<div class="kartu"><h2>Cadangan &amp; ekspor</h2>', kartuEnt() + '<div class="kartu"><h2>Rekap &amp; Excel</h2><div class="sub" style="margin:6px 0 10px">Ringkasan per bulan, ekspor Excel, CSV, dan cetak PDF.</div><a class="tombol tombol-utama tombol-penuh" href="#rekap">Buka rekap bulanan</a></div><div class="kartu"><h2>Cadangan &amp; ekspor</h2>');
 };
