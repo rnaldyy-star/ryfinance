@@ -146,7 +146,7 @@ const LIKUID = ['tunai', 'bank', 'ewallet'];
 // efek transaksi ke saldo akun
 function efek(tx) {
   const e = [];
-  if (tx.tipe === 'beban') e.push([tx.akun, -tx.n]);
+  if (tx.tipe === 'beban') { if (!tx.susutAset) e.push([tx.akun, -tx.n]); }
   else if (tx.tipe === 'pendapatan') e.push([tx.akun, tx.n]);
   else if (tx.tipe === 'mutasi') { e.push([tx.akun, -tx.n]); e.push([tx.ke, tx.n]); }
   else if (tx.tipe === 'liab') e.push([tx.akun, tx.aksi === 'utang_masuk' || tx.aksi === 'piutang_terima' ? tx.n : -tx.n]);
@@ -512,6 +512,12 @@ function dariSiri(q) {
 
 /* ---------- LIABILITAS ---------- */
 const LIAB = { arah: 'utang' };
+function rincianAkunPihak(p) {
+  if (!(p.sisa > 0)) return '';
+  const per = {}; for (const l of p.pinjam) if (l.sisa > 0) per[l.tx.akun] = (per[l.tx.akun] || 0) + l.sisa;
+  const ks = Object.entries(per).sort((x, y) => y[1] - x[1]); if (!ks.length) return '';
+  return '<div style="margin-top:10px">' + ks.map(([id, v]) => '<a href="#pihak/' + p.arah + '/' + encodeURIComponent(p.pihak) + '/' + id + '" style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:0.5px solid rgba(127,127,127,.25);text-decoration:none;color:inherit"><span>' + esc((akunById(id) || {}).nama || 'Akun tidak dikenal') + '</span><span><b>' + rp(v) + '</b> \u203a</span></a>').join('') + '</div>';
+}
 LAYAR.liabilitas = () => {
   const P = Object.values(bukuPihak()).filter((p) => p.arah === LIAB.arah).sort((a, b) => b.sisa - a.sisa);
   const kredit = AKN().filter((a) => a.jenis === 'kredit').map((a) => [a, saldoAkun(a.id)]).filter(([, s]) => s < 0);
@@ -521,7 +527,7 @@ LAYAR.liabilitas = () => {
     '<div class="seg kaca" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="' + (LIAB.arah === 'utang' ? 'on' : '') + '" data-a="arahLiab" data-k="utang">Utang saya</button><button class="' + (LIAB.arah === 'piutang' ? 'on' : '') + '" data-a="arahLiab" data-k="piutang">Piutang</button></div>' +
     '<div class="navy" style="background:' + (LIAB.arah === 'utang' ? '#5c1a13' : '#0f4a26') + '"><div class="sub">' + (LIAB.arah === 'utang' ? 'Total liabilitas' : 'Total piutang') + '</div><div class="besar">' + rp(total) + '</div><div class="sub" style="margin-top:6px">' + P.filter((p) => p.sisa > 0).length + ' pihak aktif · ' + lewat + ' lewat jatuh tempo</div></div>' +
     (LIAB.arah === 'utang' && kredit.length ? '<div class="kartu rapat">' + kredit.map(([a, s]) => '<a class="tx" href="#buku/' + a.id + '" style="text-decoration:none;color:inherit">' + ikonLepas('Paylater', '#7a2018', '#fbe3df') + '<span><span class="n">' + esc(a.nama) + '</span><span class="m">Akun kredit · bayar lewat Mutasi</span></span><span class="v minus">' + rp(-s) + '</span></a>').join('') + '</div>' : '') +
-    (P.length ? P.map((p) => { const pct = p.total ? (1 - p.sisa / p.total) * 100 : 100; return '<a class="kartu" href="#pihak/' + p.arah + '/' + encodeURIComponent(p.pihak) + '" style="text-decoration:none;color:inherit;display:block"><div class="baris-j"><b>' + esc(p.pihak) + '</b><b class="num">' + rp(p.sisa) + '</b></div><div class="baris-j sub"><span>' + p.pinjam.length + ' pinjaman · ' + (p.sisa === 0 ? 'Lunas' : 'dibayar ' + rp(p.total - p.sisa)) + '</span><span' + (p.janji && p.janji < hariIni() && p.sisa > 0 ? ' style="color:var(--merah);font-weight:700"' : '') + '>' + (p.sisa > 0 && p.janji ? 'tempo ' + tglPendek(p.janji) : '') + '</span></div><div class="bar" style="margin-top:8px"><i style="width:' + pct + '%;background:' + (p.arah === 'utang' ? 'var(--merah)' : 'var(--hijau)') + '"></i></div></a>'; }).join('')
+    (P.length ? P.map((p) => { const pct = p.total ? (1 - p.sisa / p.total) * 100 : 100; return '<div class="kartu"><a href="#pihak/' + p.arah + '/' + encodeURIComponent(p.pihak) + '" style="text-decoration:none;color:inherit;display:block"><div class="baris-j"><b>' + esc(p.pihak) + '</b><b class="num">' + rp(p.sisa) + '</b></div><div class="baris-j sub"><span>' + p.pinjam.length + ' pinjaman · ' + (p.sisa === 0 ? 'Lunas' : 'dibayar ' + rp(p.total - p.sisa)) + '</span><span' + (p.janji && p.janji < hariIni() && p.sisa > 0 ? ' style="color:var(--merah);font-weight:700"' : '') + '>' + (p.sisa > 0 && p.janji ? 'tempo ' + tglPendek(p.janji) : '') + '</span></div><div class="bar" style="margin-top:8px"><i style="width:' + pct + '%;background:' + (p.arah === 'utang' ? 'var(--merah)' : 'var(--hijau)') + '"></i></div></a>' + rincianAkunPihak(p) + '</div>'; }).join('')
       : '<div class="kosong">Belum ada ' + (LIAB.arah === 'utang' ? 'utang' : 'piutang') + ' tercatat.</div>') +
     '<div class="sub" style="padding:0 6px">Pembayaran sebagian dialokasikan FIFO: pinjaman terlama dilunasi lebih dulu.</div>';
 };
@@ -871,7 +877,7 @@ async function kunci() {
   setTimeout(() => $('#pinMasuk').focus(), 100);
 }
 async function mulai() {
-  await muat(); jalankanBerulang(); snapHarian(); rute(); kunci(); if (typeof mulaiV2 === 'function') mulaiV2();
+  await muat(); jalankanBerulang(); if (typeof jalankanSusut === 'function') jalankanSusut(); snapHarian(); rute(); kunci(); if (typeof mulaiV2 === 'function') mulaiV2();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) snapHarian(); });
   setInterval(snapHarian, 600000);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
