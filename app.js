@@ -541,7 +541,7 @@ function kartuKembali(p, arah) {
   const per = {};
   for (const l of p.pinjam) { if (l.sisa <= 0) continue; const id = l.tx.kembali || l.tx.akun; const n = (akunById(id) || {}).nama || 'Akun tidak dikenal'; per[n] = (per[n] || 0) + l.sisa; }
   const ks = Object.entries(per); if (!ks.length) return '';
-  return '<h2 class="judul" style="padding:4px 4px 0">' + (arah === 'utang' ? 'Bayar dari akun' : 'Uang kembali ke akun') + '</h2><div class="kartu rapat">' + ks.map(([n, v]) => '<div class="tx"><span style="min-width:0"><span class="n">' + esc(n) + '</span></span><span class="n" style="font-weight:800">' + rp(v) + '</span></div>').join('') + '</div>';
+  return '<h2 class="judul" style="padding:4px 4px 0">' + (arah === 'utang' ? 'Bayar dari akun' : 'Uang kembali ke akun') + '</h2><div class="kartu rapat">' + ks.map(([n, v]) => '<div class="tx tx2"><span style="min-width:0"><span class="n">' + esc(n) + '</span></span><span class="n" style="font-weight:800">' + rp(v) + '</span></div>').join('') + '</div>';
 }
 LAYAR.pihak = ([arah, nama]) => {
   const p = bukuPihak()[arah + '|' + nama];

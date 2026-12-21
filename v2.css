@@ -106,3 +106,14 @@ body{padding-bottom:0}
 .baris-tx .judul{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
 .rinci-hari{display:flex;flex-wrap:wrap;gap:6px;padding:0 var(--sp-1) 8px}.rh{display:inline-flex;gap:6px;align-items:baseline;padding:3px 10px;border-radius:999px;background:var(--warna-permukaan-2,rgba(255,255,255,.06));font-size:var(--fs-xs,12px)}.rh i{font-style:normal;color:var(--warna-teks-redup)}.rh b.plus{color:var(--warna-positif,#5fd6a0)}.rh b.minus{color:var(--warna-negatif,#ff7a6e)}
+
+/* iPad: cegah sheet Catat bergeser ke samping */
+.lembar-isi,.badan{overflow-x:hidden;max-width:100%}
+.badan>*,.kisi-2>*,.bidang{min-width:0;max-width:100%}
+.kisi-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.badan select,.badan input,.input-pilih,.input-teks{min-width:0;max-width:100%;box-sizing:border-box}
+.deret-chip,.pilihan-tipe-gulir{touch-action:pan-x;overscroll-behavior-x:contain}
+.kalender-kisi,.kalender-kepala{grid-template-columns:repeat(7,minmax(0,1fr))}
+.sel-panas{min-width:0;overflow:hidden}
+.tx.tx2{grid-template-columns:minmax(0,1fr) auto}
+.tx.tx2 .n,.tx.tx2 .m{white-space:normal}
