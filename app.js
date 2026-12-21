@@ -880,6 +880,6 @@ async function mulai() {
   await muat(); jalankanBerulang(); if (typeof jalankanSusut === 'function') jalankanSusut(); snapHarian(); rute(); kunci(); if (typeof mulaiV2 === 'function') mulaiV2();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) snapHarian(); });
   setInterval(snapHarian, 600000);
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { const ada = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (ada && !window.__muatUlang) { window.__muatUlang = true; location.reload(); } }); navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {}); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 };

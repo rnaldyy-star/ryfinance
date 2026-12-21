@@ -1181,3 +1181,7 @@ A.previewBagi = () => {
   bukaLembar('<div class="pegangan"></div><div class="lb-atas"><button data-a="tutup">Batal</button><b>Batas anggaran</b><span style="width:48px"></span></div><div class="badan"><div class="catatan-kecil">Dari pendapatan ' + esc(r.asal) + ' (' + rp(r.basis) + '). Jatah tiap pos dibagi ke kelompok sesuai kebiasaan belanjamu 3 bulan terakhir, atau rata bila belum ada data. Batas lama di kelompok ini akan diganti. Kelompok tanpa riwayat belanja tidak diberi batas.</div><div class="kartu">' + r.hasil.filter((x) => x[1] > 0).map(([g, n]) => '<div class="r"><span>' + esc(g) + '</span><b class="angka">' + rp(n) + '</b></div>').join('') + '</div><button class="tombol tombol-utama tombol-penuh" data-a="terapkanBagi" style="min-height:52px">Terapkan</button></div>');
 };
 A.terapkanBagi = () => { const r = hitungBagiAng(); if (!r) return; DB.angKel = DB.angKel || {}; r.hasil.forEach(([g, n]) => { if (n > 0) DB.angKel[g] = n; }); simpan(); tutupLembar(); ulang(); toast('Batas anggaran kelompok diperbarui'); };
+
+/* versi tampil di Pengaturan, untuk cek apakah iPad sudah memuat rilis terbaru */
+const pengVer = LAYAR.pengaturan;
+LAYAR.pengaturan = () => pengVer() + '<div class="catatan-kecil" style="text-align:center;margin-top:16px">RY FINANCE \u00b7 rilis ryf-33</div>';
