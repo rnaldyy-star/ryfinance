@@ -1184,7 +1184,29 @@ A.terapkanBagi = () => { const r = hitungBagiAng(); if (!r) return; DB.angKel = 
 
 /* versi tampil di Pengaturan, untuk cek apakah iPad sudah memuat rilis terbaru */
 const pengVer = LAYAR.pengaturan;
-LAYAR.pengaturan = () => pengVer() + '<div class="catatan-kecil" style="text-align:center;margin-top:16px">RY FINANCE \u00b7 rilis ryf-36</div>';
+LAYAR.pengaturan = () => pengVer() + '<div class="catatan-kecil" style="text-align:center;margin-top:16px">RY FINANCE \u00b7 rilis ryf-37</div>';
 
 /* Safari iPad bisa menggeser sheet ke samping saat fokus: kunci scroll horizontal */
 document.addEventListener('scroll', (e) => { const t = e.target; if (t && t.nodeType === 1 && t.scrollLeft && (t.classList.contains('badan') || t.classList.contains('lembar-isi') || t.id === 'lembar')) t.scrollLeft = 0; }, true);
+
+
+/* ---------- Talangan pribadi untuk akun usaha yang minus (otomatis) ---------- */
+function talanganOtomatis() {
+  if (DB.talanganOff) return 0;
+  const pr = DB.akun.find((a) => jenisEnt(a.ent) === 'pribadi' && a.jenis !== 'kredit' && a.jenis !== 'tunai') || DB.akun.find((a) => jenisEnt(a.ent) === 'pribadi' && a.jenis !== 'kredit'); if (!pr) return 0;
+  const kP = katLiab('piutang_keluar'), kU = katLiab('utang_masuk'); if (!kP || !kU) return 0;
+  let tot = 0;
+  DB.akun.filter((a) => jenisEnt(a.ent) === 'usaha' && a.jenis !== 'kredit').forEach((a) => {
+    const s = saldoAkun(a.id); if (!(s < 0)) return; const n = Math.round(-s), tgl = hariIni(), jam = jamKini(), id = uid();
+    DB.tx.push({ id: id + 'u', tipe: 'liab', aksi: 'utang_masuk', pihak: 'Pribadi', n, akun: a.id, kembali: a.id, kat: kU.k, pajak: 'U', tgl, jam, ent: a.ent, ket: 'Talangan pribadi (otomatis)', tautan: id + 'p', dibuat: Date.now() });
+    DB.tx.push({ id: id + 'p', tipe: 'liab', aksi: 'piutang_keluar', pihak: namaEnt(a.ent), n, akun: pr.id, kembali: pr.id, kat: kP.k, pajak: 'U', tgl, jam, ent: pr.ent, ket: 'Talangan untuk ' + a.nama + ' (otomatis)', tautan: id + 'u', dibuat: Date.now() });
+    tot += n;
+  });
+  return tot;
+}
+const simpanTalangan = simpanTxBaru;
+simpanTxBaru = function (lagi) {
+  const n0 = DB.tx.length; const r = simpanTalangan(lagi);
+  if (DB.tx.length > n0) { const t = talanganOtomatis(); if (t) { simpan(); ulang(); toast('Talangan pribadi ' + rpAsli(t) + ' dicatat: piutang ke LP'); } }
+  return r;
+};

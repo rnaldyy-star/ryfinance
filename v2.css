@@ -117,3 +117,6 @@ body{padding-bottom:0}
 .sel-panas{min-width:0;overflow:hidden}
 .tx.tx2{grid-template-columns:minmax(0,1fr) auto}
 .tx.tx2 .n,.tx.tx2 .m{white-space:normal}
+/* iPad Safari: kolom tanggal tidak boleh melebihi sheet */
+input[type=date],input[type=time]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center}
+input[type=date]::-webkit-date-and-time-value{text-align:center;min-width:0}
