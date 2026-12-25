@@ -799,17 +799,3 @@ img { max-width: 100%; display: block; }
 }
 .input-uang[readonly]{caret-color:transparent;cursor:default}
 
-.sub-harian{padding:8px 12px;margin:3px 4px 3px 0;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font-size:13px}
-.sub-harian[aria-pressed=true]{background:var(--warna-aksen);color:#04231a;border-color:transparent;font-weight:600}
-
-/* PIN lebih besar di iPad / layar lebar */
-@media (min-width: 600px) {
-  .pin-titik { width: 22px; height: 22px; }
-  .pin-titik-deret { gap: 22px; }
-  .pin-papan { grid-template-columns: repeat(3, 112px); gap: 20px; }
-  .pin-tombol { width: 112px; height: 112px; font-size: 40px; }
-  #kunci .logo { font-size: 40px; }
-  #kunci .catatan-kecil { font-size: 20px; }
-  #kunci { gap: 36px; }
-}
-@media (min-width: 600px) { .pin-papan button { font-size: 40px; } .pin-papan button[data-pin="OK"] { font-size: 30px; font-weight: 700; color: var(--warna-aksen); } }
